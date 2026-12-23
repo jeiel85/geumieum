@@ -29,7 +29,11 @@ def start(number=None):
     if number:
         xml = f'<?xml version="1.0" encoding="utf-8" standalone="yes" ?><map><int name="pot" value="{number}" /></map>'
         subprocess.run(["adb", "shell", f"run-as {PKG} sh -c 'mkdir -p shared_prefs; cat > shared_prefs/play.xml'"], input=xml.encode(), check=True)
-    sh(f"am start -W -n {PKG}/com.jeiel85.geumieum.ui.MainActivity"); time.sleep(3)
+    sh(f"am start -W -n {PKG}/com.jeiel85.geumieum.ui.MainActivity"); began = time.time()
+    # The start is over once the title is there to read.
+    while "번째 그릇" not in sh("uiautomator dump /data/local/tmp/u.xml >/dev/null 2>&1; cat /data/local/tmp/u.xml 2>/dev/null; rm -f /data/local/tmp/u.xml"):
+        if time.time() - began > 40: check(False, "the game came up")
+    print(f"up after {time.time() - began:.1f}s", flush=True); time.sleep(1)
 
 adb("install", "-r", DEBUG)
 sh("cmd overlay enable com.android.internal.systemui.navbar.gestural || true"); time.sleep(3)
