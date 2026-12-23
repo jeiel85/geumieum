@@ -146,3 +146,11 @@ fun DrawScope.table(v: Vessel, centre: Offset, s: Float, glow: Float) {
     val foot = centre + Offset(s * .05f, (if (v.shape == Shape.PLATE) .1f else v.bottom) * s); val w = (if (v.shape == Shape.PLATE) 1.02f else v.half * .95f) * s; val h = if (v.shape == Shape.PLATE) w else s * .13f
     withTransform({ translate(foot.x, foot.y); scale(w, h, Offset.Zero) }) { drawCircle(Brush.radialGradient(0f to Color.Black.copy(alpha = .38f), .6f to Color.Black.copy(alpha = .26f), 1f to Color.Transparent, center = Offset.Zero, radius = 1f), 1f, Offset.Zero) }
 }
+
+/** A mended pot for the shelf. */
+fun portrait(v: Vessel, side: Int = 480) = ImageBitmap(side, side).also {
+    CanvasDrawScope().draw(Density(1f), LayoutDirection.Ltr, Canvas(it), Size(side.toFloat(), side.toFloat())) {
+        val s = side * .8f / maxOf(2 * v.half, v.bottom - v.top); val c = center - Offset(0f, (v.top + v.bottom) / 2 * s)
+        table(v, c, s, .3f); pot(v, c, s); gold(lines(v) { _, _ -> true }, c, s, 0f)
+    }
+}

@@ -35,6 +35,8 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.FilterQuality
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.withTransform
@@ -47,6 +49,7 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.edit
@@ -259,14 +262,12 @@ private fun Shelf(done: Int, look: Glaze, back: () -> Unit) {
         }
         items(done) { k ->
             val i = done - k
-            val mended by produceState<Pair<Vessel, List<androidx.compose.ui.graphics.Path>>?>(null, i) { value = withContext(Dispatchers.Default) { Vessel(i).let { it to lines(it) { _, _ -> true } } } }
-            val v = mended?.first
-            Column(Modifier.clip(RoundedCornerShape(20.dp)).background(v?.look?.table ?: look.table)) {
+            // Drawn once and off the main thread, so that scrolling only moves pictures.
+            val card by produceState<Pair<Vessel, ImageBitmap>?>(null, i) { value = withContext(Dispatchers.Default) { Vessel(i).let { it to portrait(it) } } }
+            val v = card?.first
+            Column(Modifier.clip(RoundedCornerShape(20.dp)).background(v?.look?.table ?: look.ink.copy(alpha = .08f))) {
                 Canvas(Modifier.fillMaxWidth().aspectRatio(1f).semantics { contentDescription = "${i}번째 그릇" }) {
-                    mended?.let { (pot, gold) ->
-                        val s = size.width * .8f / maxOf(2 * pot.half, pot.bottom - pot.top); val c = center - Offset(0f, (pot.top + pot.bottom) / 2 * s)
-                        table(pot, c, s, .3f); pot(pot, c, s); gold(gold, c, s, 0f)
-                    }
+                    card?.let { drawImage(it.second, dstSize = IntSize(size.width.toInt(), size.height.toInt()), filterQuality = FilterQuality.Medium) }
                 }
                 Text(v?.title ?: "", Modifier.padding(start = 14.dp, bottom = 12.dp), color = v?.look?.ink ?: look.ink, fontSize = 14.sp)
             }
