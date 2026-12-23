@@ -49,4 +49,9 @@ class CoreTest {
         m.brush(v.seams[0].points[0], v.seams[0].points.last()); assertTrue(m.filled > 0); assertEquals(m.log, Mend(v, m.log).log)
         for (bad in listOf("", "x", "pp|1", "|", "${m.log}|")) assertEquals(Mend(v).log, Mend(v, bad).log)
     }
+
+    @Test fun `the next pot never has the same glaze, shape or painting`() {
+        pots.zipWithNext { a, b -> assertTrue("pot ${b.number}", a.glaze != b.glaze && a.shape != b.shape && a.painting != b.painting) }
+        assertEquals("every mix of shape and glaze within 30 pots", 30, pots.take(30).map { it.shape to it.glaze }.toSet().size)
+    }
 }

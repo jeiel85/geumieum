@@ -84,6 +84,8 @@ start(13); tap((1080 - 8 * D - 24 * D, top + 30 * D)); time.sleep(4); shot("7-sh
 sh("wm size 2560x1600; wm density 320"); time.sleep(3); start(10); shot("8-tablet"); sh("wm size reset; wm density reset")
 sh("wm size 1080x1920; wm density 480"); time.sleep(3); start(23); shot("9-small"); sh("wm size reset; wm density reset")
 sh("cmd uimode night no"); time.sleep(2)
-check("FATAL EXCEPTION" not in adb("logcat", "-d", "-s", "AndroidRuntime:E"), "nothing crashed"); print(adb("logcat", "-d", "-s", "Geumieum:W")[-300:])
+# Other apps on the emulator crash too, so keep every trace but judge only by this game's.
+crashes = adb("logcat", "-b", "crash", "-d"); (OUT / "crashes.txt").write_text(crashes, "utf-8")
+check(f"Process: {PKG}" not in crashes and f">>> {PKG} <<<" not in crashes, "the game never crashed"); print(adb("logcat", "-d", "-s", "Geumieum:W")[-300:])
 adb("install", "-r", RELEASE); sh("am start -W -n com.jeiel85.geumieum/.ui.MainActivity"); time.sleep(4)
 check("com.jeiel85.geumieum/" in sh("dumpsys activity activities | grep topResumed"), "the shrunk release build runs"); shot("10-release")

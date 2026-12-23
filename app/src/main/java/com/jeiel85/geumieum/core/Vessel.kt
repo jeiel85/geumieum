@@ -55,7 +55,7 @@ class Seam(val points: List<P>)
 /** Pot [number] and how it broke. The number seeds everything, so a pot is the same for everyone. */
 class Vessel(val number: Int) {
     val shape = Shape.entries[(number - 1) % Shape.entries.size]
-    val glaze = (number * 5 + number / 6) % GLAZES
+    val glaze = (number * 2 + 3 + (number - 1) / 30) % GLAZES
     val painting = (number * 7 + number / 5) % PAINTINGS
     val outline = shape.outline()
     val shards: List<Shard>
