@@ -89,8 +89,6 @@ class MainActivity : ComponentActivity() {
     override fun onDestroy() { sound.release(); super.onDestroy() }
 }
 
-private val WORDS = listOf("깨진 자리가 가장 빛나요.", "천천히 붙여도 괜찮아요.", "금이 갔던 날도 무늬가 됐어요.", "다시 쓸 수 있어서 다행이에요.", "흠집까지 이 그릇의 이야기예요.")
-
 /** What a loose shard looks like on its way to where the rules say it is. */
 private class Body(var at: Offset, var turns: Int) { var speed = Offset.Zero; var size = 1f; var angle = turns * 90f; var lift = 0f }
 private class Mote(var at: Offset, var speed: Offset, var life: Float, val size: Float)
@@ -241,7 +239,7 @@ private fun Play(mend: Mend, sound: Sound, soundOn: Boolean, setSound: () -> Uni
         AnimatedVisibility(phase == 2, Modifier.align(if (wide) Alignment.CenterEnd else Alignment.BottomCenter).fillMaxWidth(if (wide) .42f else 1f), enter = slideInVertically { it / 2 } + fadeIn()) {
             Column(Modifier.padding(24.dp)) {
                 Text("${v.title},\n다시 이어졌어요", color = look.ink, fontSize = 30.sp, lineHeight = 40.sp, fontWeight = FontWeight.Bold)
-                Text(WORDS[v.number % WORDS.size], Modifier.padding(top = 8.dp, bottom = 20.dp), color = look.ink, fontSize = 16.sp)
+                Spacer(Modifier.height(20.dp))
                 Button(next, Modifier.widthIn(max = 360.dp).fillMaxWidth().height(56.dp), shape = RoundedCornerShape(28.dp), colors = ButtonDefaults.buttonColors(look.ink, look.table)) { Text("다음 그릇으로", fontSize = 17.sp, fontWeight = FontWeight.Bold) }
             }
         }
