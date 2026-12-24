@@ -56,11 +56,11 @@ places = [(540 + x * s, cy + y * s) for y in (-.32, -.02, .3) for x in (0, -.32,
 placed = lambda: log().split("|")[0].count("p")
 for want in range(1, 5):
     left = 5 - want; done = False
-    for a in tray(left):
-        for b in places:
-            drag(a, b); time.sleep(.25)
-            if placed() >= want: done = True; break
-        if done: break
+    # A shard that missed flies home; grabbing it on the way would spoil the next aim, so let it land.
+    for rest in (.6, 1.5):
+        for a in tray(left):
+            for b in places:
+                if not done: drag(a, b); time.sleep(rest); done = placed() >= want
     check(done, f"shard {want} of 4 went back by dragging")
     if want == 2: time.sleep(1); shot("2-half")
 time.sleep(2); shot("3-cracks")
