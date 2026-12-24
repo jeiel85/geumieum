@@ -84,6 +84,11 @@ start(13); tap((1080 - 8 * D - 24 * D, top + 30 * D)); time.sleep(4); shot("7-sh
 sh("wm size 2560x1600; wm density 320"); time.sleep(3); start(10); shot("8-tablet"); sh("wm size reset; wm density reset")
 sh("wm size 1080x1920; wm density 480"); time.sleep(3); start(23); shot("9-small"); sh("wm size reset; wm density reset")
 sh("cmd uimode night no"); time.sleep(2)
+for size in ("1080x420", "420x1080", "2400x1080"):  # a sliver of a split screen both ways, and a phone on its side
+    sh(f"wm size {size}"); time.sleep(3); shot(f"size-{size}")
+    for x, y in ((.3, .6), (.7, .8), (.5, .5)): w, h = map(int, size.split("x")); drag((x * w, y * h), (.3 * w, .4 * h))
+sh("wm size reset"); time.sleep(3); start(28)
+print(sh(f"monkey -p {PKG} -s 7 --throttle 15 --pct-touch 45 --pct-motion 45 --pct-rotation 5 --pct-syskeys 0 --pct-appswitch 5 --ignore-security-exceptions 3000 2>&1 | tail -3"))
 # Other apps on the emulator crash too, so keep every trace but judge only by this game's.
 crashes = adb("logcat", "-b", "crash", "-d"); (OUT / "crashes.txt").write_text(crashes, "utf-8")
 check(f"Process: {PKG}" not in crashes and f">>> {PKG} <<<" not in crashes, "the game never crashed"); print(adb("logcat", "-d", "-s", "Geumieum:W")[-300:])

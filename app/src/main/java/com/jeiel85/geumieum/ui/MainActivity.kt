@@ -122,7 +122,8 @@ private fun Play(mend: Mend, sound: Sound, soundOn: Boolean, setSound: () -> Uni
         val px = LocalDensity.current.density
         val w = constraints.maxWidth.toFloat(); val h = constraints.maxHeight.toFloat()
         val wide = w > h; val bar = 60 * px; val gap = 18 * px
-        fun fit(r: Rect) = minOf(r.width / (2 * v.half), r.height / (v.bottom - v.top), 420 * px)
+        // A split screen can be lower than the bars; the pot is then small, never of no size.
+        fun fit(r: Rect) = minOf(r.width / (2 * v.half), r.height / (v.bottom - v.top), 420 * px).coerceAtLeast(12 * px)
         fun middle(r: Rect, s: Float) = r.center - Offset(0f, (v.top + v.bottom) / 2 * s)
         val spots = listOf(
             if (wide) Rect(gap, bar, w * .48f - gap, h - gap) else Rect(gap * 2, bar + gap, w - gap * 2, bar + (h - 2 * bar) * .5f),
